@@ -29,7 +29,10 @@ self.addEventListener('fetch', event => {
   const url = new URL(event.request.url);
   if (event.request.method !== 'GET' || url.origin !== self.location.origin || !url.pathname.startsWith(new URL('./', self.location.href).pathname)) return;
   event.respondWith(fetch(event.request, {cache:'no-store'}).then(response => {
-    if(response.ok) event.waitUntil(caches.open(CACHE).then(cache => cache.put(event.request,response.clone())));
+    if(response.ok) {
+      const copy=response.clone();
+      event.waitUntil(caches.open(CACHE).then(cache => cache.put(event.request,copy)));
+    }
     return response;
   }).catch(async () => {
     const cached = await caches.open(CACHE).then(cache => cache.match(event.request));
