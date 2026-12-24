@@ -1,4 +1,4 @@
-const CACHE = 'barcode-kitpaisan-durable-v1';
+const CACHE = 'barcode-kitpaisan-durable-v2';
 const ASSETS = [
   "./",
   "./index.html",
@@ -6,7 +6,7 @@ const ASSETS = [
   "./pos-offline/styles-fixed.css?v=46",
   "./pos-offline/shop-scope.js?v=2",
   "./pos-offline/category-sync.js",
-  "./pos-offline/supabase-client-durable.js?v=1",
+  "./pos-offline/supabase-client-durable.js?v=2",
   "./pos-offline/auth-support.js?v=53",
   "./pos-offline/app-durable.js?v=1",
   "./pos-offline/sku-support.js?v=44",
@@ -15,7 +15,7 @@ const ASSETS = [
   "./pos-offline/unit-support.js?v=45",
   "./pos-offline/unit-display-support.js?v=44",
   "./pos-offline/receipt-template.js?v=45",
-  "./pos-offline/cloud-sync-durable.js?v=1",
+  "./pos-offline/cloud-sync-durable.js?v=2",
   "./pos-offline/receipt-history-support.js?v=1",
   "./pos-offline/hidden-products-support.js?v=2",
   "./barcode-stock-policy-support.js?v=3",

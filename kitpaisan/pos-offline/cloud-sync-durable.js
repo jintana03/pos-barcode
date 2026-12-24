@@ -110,6 +110,7 @@
     if(busy) return;
     if(!cloud.hasSession()) { status('ข้อมูลที่แก้ไขเก็บในเครื่อง กรุณาเข้าสู่ระบบเพื่อส่งฐานข้อมูล'); return; }
     busy=true;
+    status('กำลังเชื่อมต่อและซิงก์ฐานข้อมูล');
     try {
       if(cloud.restoreSession && !await cloud.restoreSession()) throw Error('กรุณาเข้าสู่ระบบใหม่เพื่อส่งข้อมูลที่รอบันทึก');
       await pushPending();
@@ -208,5 +209,8 @@
     return syncNow();
   }};
   status(message);
+  // Authentication may finish before this external script is downloaded.
+  // Always start after registering the API, even if an earlier call was missed.
+  window.posCloudSync.ready = window.posCloudSync.start();
 })();
 

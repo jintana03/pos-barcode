@@ -25,7 +25,15 @@
     }
   }
 
-  async function restoreSession() {
+  let restoreInFlight;
+  function restoreSession() {
+    if (!restoreInFlight) {
+      restoreInFlight = performRestoreSession().finally(() => { restoreInFlight = null; });
+    }
+    return restoreInFlight;
+  }
+
+  async function performRestoreSession() {
     const session = readSession();
     if (!session?.access_token) return false;
     const expiresAt = Number(session.expires_at || 0);
@@ -35,10 +43,11 @@
       const data = await request('/auth/v1/token?grant_type=refresh_token', {
         method: 'POST', body: JSON.stringify({ refresh_token: session.refresh_token })
       });
+      if (readSession()?.refresh_token !== session.refresh_token) return false;
       saveSession(data);
       return Boolean(data?.access_token);
-    } catch (_) {
-      saveSession(null);
+    } catch (error) {
+      if ([400, 401].includes(error.status) && readSession()?.refresh_token === session.refresh_token) saveSession(null);
       return false;
     }
   }
@@ -58,12 +67,23 @@
     };
     const publicAuthRequest = path.startsWith('/auth/v1/token') || path.startsWith('/auth/v1/signup');
     if (session?.access_token && !publicAuthRequest) headers.Authorization = `Bearer ${session.access_token}`;
-    const response = await fetch(`${SUPABASE_URL}${path}`, { ...options, cache: 'no-store', headers });
-    const text = await response.text();
-    let data = null;
-    try { data = text ? JSON.parse(text) : null; } catch (_) { data = text; }
-    if (!response.ok) throw new Error(data?.msg || data?.message || data?.error_description || data?.error || `Supabase ${response.status}`);
-    return data;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 15000);
+    try {
+      const response = await fetch(`${SUPABASE_URL}${path}`, { ...options, cache: 'no-store', headers, signal: controller.signal });
+      const text = await response.text();
+      let data = null;
+      try { data = text ? JSON.parse(text) : null; } catch (_) { data = text; }
+      if (!response.ok) {
+        const error = new Error(data?.msg || data?.message || data?.error_description || data?.error || `Supabase ${response.status}`);
+        error.status = response.status;
+        throw error;
+      }
+      return data;
+    } catch (error) {
+      if (error.name === 'AbortError') throw new Error('เชื่อมต่อฐานข้อมูลเกิน 15 วินาที ระบบจะลองใหม่');
+      throw error;
+    } finally { clearTimeout(timeout); }
   }
 
   async function signIn(username, password) {

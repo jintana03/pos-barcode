@@ -16,10 +16,10 @@ function make(){
  return{c,sent,setFail:v=>fail=v,setConflict:v=>conflict=v,write:p=>c.localStorage.setItem('pos_products_v1',JSON.stringify(p)),pending:()=>JSON.parse(c.localStorage.getItem('pos_barcode_kitmongkol_sync_v2_pending'))};
 }
 (async()=>{
- let e=make();await e.c.posCloudSync.start();assert.equal(e.sent.length,0,'opening must not upload seeds');
+ let e=make();assert(e.c.posCloudSync.ready && typeof e.c.posCloudSync.ready.then==='function','startup must self-register');await e.c.posCloudSync.ready;assert.equal(JSON.parse(e.c.localStorage.getItem('pos_barcode_kitmongkol_sync_v2_baseline')).x.sync_revision,0,'startup must actually pull data');assert.equal(e.sent.length,0,'refresh startup must run without a second auth call and must not upload seeds');
  e.write([{...a,price:25}]);e.setFail(true);await e.c.posCloudSync.syncNow();assert.equal(e.pending().x.patch.price,25,'offline edit retained');
  e.setFail(false);await e.c.posCloudSync.syncNow();assert.equal(Object.keys(e.pending()).length,0,'only acknowledged edit removed');
- e=make();await e.c.posCloudSync.start();e.write([{...a,price:40}]);e.setConflict(true);await e.c.posCloudSync.syncNow();assert.equal(e.pending().x.conflict,true);assert.equal(e.c.products[0].price,40,'conflicting local edit retained');
- e=make();await e.c.posCloudSync.start();e.write([]);assert(e.pending().x.patch.deleted_at,'deletion queued explicitly');
+ e=make();await e.c.posCloudSync.ready;e.write([{...a,price:40}]);e.setConflict(true);await e.c.posCloudSync.syncNow();assert.equal(e.pending().x.conflict,true);assert.equal(e.c.products[0].price,40,'conflicting local edit retained');
+ e=make();await e.c.posCloudSync.ready;e.write([]);assert(e.pending().x.patch.deleted_at,'deletion queued explicitly');
  console.log('PASS startup without upload, offline queue, server acknowledgement, conflict preservation, explicit deletion');
 })().catch(e=>{console.error(e);process.exitCode=1});
