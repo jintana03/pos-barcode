@@ -124,6 +124,7 @@ function passed(name){results.push(name);console.log('PASS '+name);}
     await p.send('Runtime.enable');await p.send('Page.enable');
     const saved=session();if(expired)saved.expires_at=Math.floor(Date.now()/1000)-60;
     await p.send('Page.addScriptToEvaluateOnNewDocument',{source:`
+      window.__loginVisibleFrames=0;const watchLogin=()=>{const el=document.getElementById('authGate');if(el&&!el.hidden&&getComputedStyle(el).display!=='none')window.__loginVisibleFrames++;requestAnimationFrame(watchLogin);};requestAnimationFrame(watchLogin);
       window.__networkDown=sessionStorage.getItem('fixture-offline')==='true';window.__liveSupabaseRequests=0;
       Object.defineProperty(navigator,'onLine',{get:()=>!window.__networkDown});
       const nativeFetch=window.fetch.bind(window);
@@ -165,7 +166,8 @@ function passed(name){results.push(name);console.log('PASS '+name);}
   const previousLoad = await login.eval("performance.timeOrigin");
   await login.send('Page.reload',{ignoreCache:true});
   await login.until("performance.timeOrigin !== "+previousLoad+" && document.body.classList.contains('pos-authenticated') && document.querySelector('#reportsView.active-view')");
-  passed('Valid session refresh restores the selected view');
+  assert.equal(await login.eval('window.__loginVisibleFrames'),0);
+  passed('Valid session refresh restores the selected view without a Login flash');
   await login.send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
   assert.equal(await login.eval("document.getElementById('resetDemoBtn')"),null);
   assert.equal(await login.eval("typeof window.resetDemo"),'undefined');
@@ -307,7 +309,7 @@ function passed(name){results.push(name);console.log('PASS '+name);}
     throw error;
   }
   assert.ok(await login.eval("caches.has('barcode-kitmongkol-fixture')"));
-  assert.ok(await login.eval("caches.has('barcode-kitpaisan-auth-cart-release-v1')"));
+  assert.ok(await login.eval("caches.has('barcode-kitpaisan-auth-cart-release-v2')"));
   await login.send('Network.enable');
   await login.send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
   const offlineLoad = await login.eval("performance.timeOrigin");
@@ -416,7 +418,8 @@ function passed(name){results.push(name);console.log('PASS '+name);}
   fixture.failRefresh=false;
   const refreshed=await page({expired:true});
   await refreshed.until("document.body.classList.contains('pos-authenticated') && document.body.dataset.cloudStatus==='synced'");
-  passed('Expired access token with valid refresh token safely restores POS');
+  assert.equal(await refreshed.eval('window.__loginVisibleFrames'),0);
+  passed('Expired access token with valid refresh token safely restores POS without a Login flash');
 
   const allErrors=pages.flatMap(p=>p.errors);
   assert.deepEqual(allErrors,[]);

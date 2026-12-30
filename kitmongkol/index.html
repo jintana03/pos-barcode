@@ -10,11 +10,13 @@
 	<link rel="manifest" href="./pos-offline/manifest.webmanifest" />
 	<link rel="stylesheet" href="./pos-offline/styles-fixed.css?v=45" />
 	<title>กิจมงคล - POS สแกนบาร์โค้ด</title>
+<link rel="stylesheet" href="./pos-offline/runtime-kitmongkol.css" />
 <script src="./pos-offline/pos-time.js"></script>
 </head>
 <body>
-<script>window.POS_SHOP_ID='kitmongkol';window.POS_SHOP_NAME='กิจมงคลการไฟฟ้า';window.POS_BARCODE_POS=true;window.POS_COPY_CATALOG=false;window.POS_CATALOG_REPLACE=false;</script>
-<div class="auth-gate" id="authGate">
+<script>window.POS_SHOP_ID='kitmongkol';window.POS_SHOP_NAME='กิจมงคลการไฟฟ้า';window.POS_BARCODE_POS=true;window.POS_COPY_CATALOG=false;window.POS_CATALOG_COPY_VERSION='kitmongkol-catalog-20261016-v1';</script>
+<div id="authLoading" class="auth-loading" role="status" aria-live="polite">กำลังตรวจสอบการเข้าสู่ระบบ…</div>
+<div class="auth-gate" id="authGate" hidden>
 	<div class="auth-card">
 		<div class="auth-brand"><div class="brand-mark">P</div><div><strong>POS Offline</strong><small>ระบบคิดเงินหน้าร้าน</small></div></div>
 		<p class="eyebrow" id="authEyebrow">เข้าสู่ระบบ</p>
@@ -23,23 +25,27 @@
 		<form id="authForm" autocomplete="on">
 			<label>ชื่อผู้ใช้<input id="authUsername" name="username" autocomplete="username" required placeholder="เช่น admin" /></label>
 			<label>รหัสผ่าน<input id="authPassword" name="password" type="password" autocomplete="current-password" required placeholder="กรอกรหัสผ่าน" /></label>
-			<label class="auth-confirm-field" id="authConfirmField">ยืนยันรหัสผ่าน<input id="authConfirmPassword" name="confirmPassword" type="password" autocomplete="new-password" placeholder="กรอกรหัสผ่านอีกครั้ง" /></label>
+			<label class="auth-confirm-field" id="authConfirmField" hidden>ยืนยันรหัสผ่าน<input id="authConfirmPassword" name="confirmPassword" type="password" autocomplete="new-password" placeholder="กรอกรหัสผ่านอีกครั้ง" /></label>
 			<p class="auth-message" id="authMessage" role="alert"></p>
 			<button class="primary-button auth-submit" type="submit" id="authSubmit">เข้าสู่ระบบ</button>
 		</form>
-		<p class="auth-note">ข้อมูลการเข้าสู่ระบบเก็บไว้ในเครื่อง/เบราว์เซอร์นี้</p>
+		<p class="auth-note">เซสชันแยกสำหรับร้านกิจมงคลในแท็บนี้</p>
 	</div>
 </div>
+<template id="posTemplate">
 <div class="app-shell">
-	<aside class="sidebar">
+	<aside class="sidebar" id="shopSidebar">
+		<div class="sidebar-heading">
 		<div class="brand">
 			<div class="brand-mark">P</div>
 			<div><strong>POS Offline</strong><small>ระบบคิดเงินหน้าร้าน</small></div>
 		</div>
+		<button id="sidebarToggle" class="sidebar-toggle" type="button" aria-controls="shopSidebar" aria-expanded="true" aria-label="ยุบเมนู" title="ยุบเมนู"><span aria-hidden="true">‹</span></button>
+		</div>
 		<nav class="nav-list" aria-label="เมนูหลัก"><button class="nav-item active" data-view="sales"><span>▣</span> ขายสินค้า</button><button class="nav-item" data-view="products"><span>□</span> จัดการสินค้า</button><button class="nav-item" data-view="reports"><span>◒</span> รายงานยอดขาย</button><button class="nav-item" data-view="settings"><span>⚙</span> ตั้งค่าร้าน</button></nav>
 		<div class="sidebar-footer">
-			<div class="offline-pill"><i></i> ทำงานแบบออฟไลน์</div>
-			<div class="version">v1.0 &bull; ข้อมูลเก็บในเครื่องนี้</div>
+			<div class="offline-pill" id="syncStatusBadge" role="status" aria-live="polite">กำลังตรวจสอบ</div>
+			<div class="version">Local + Supabase • ขายออฟไลน์ได้</div>
 		</div>
 	</aside>
 	<main class="main-content"><header class="topbar">
@@ -47,7 +53,7 @@
 			<div class="brand-mark">P</div>
 			<strong>POS Offline</strong></div>
 		<div class="topbar-store"><span class="store-dot"></span><span id="storeNameTop">ร้านค้าของฉัน</span></div>
-		<div class="topbar-actions"><span class="date-label" id="todayLabel"></span><button class="logout-button topbar-logout" id="logoutBtn" type="button" onclick="window.posLogout ? window.posLogout() : (sessionStorage.removeItem('pos_session_v1'), sessionStorage.removeItem('pos_session_user_v1'), document.body.classList.remove('pos-authenticated'), document.getElementById('authGate').setAttribute('aria-hidden', 'false'))">ออกจากระบบ</button></div>
+		<div class="topbar-actions"><span class="date-label" id="todayLabel"></span><button class="logout-button topbar-logout" id="logoutBtn" type="button" onclick="window.posLogout()">ออกจากระบบ</button></div>
 		</header>
 		<section id="salesView" class="view active-view">
 			<div class="page-heading">
@@ -161,7 +167,7 @@
 					<p class="eyebrow">ระบบ / ตั้งค่า</p>
 					<h1>ตั้งค่าร้าน</h1>
 				</div>
-				<span class="status-badge"><i></i> บันทึกในเครื่อง</span></div>
+				<span class="status-badge">Local + Supabase</span></div>
 			<div class="settings-grid">
 				<div class="panel form-panel">
 					<div class="panel-header">
@@ -172,24 +178,19 @@
 					</div>
 					<form id="settingsForm"><label>ชื่อร้าน<input name="storeName" placeholder="ร้านค้าของฉัน" type="text" /></label><label>ที่อยู่ร้าน<textarea name="storeAddress" rows="3" placeholder="ที่อยู่สำหรับแสดงบนใบเสร็จ"></textarea></label>
 						<div class="form-row"><label>เบอร์โทร<input name="storePhone" placeholder="08x-xxx-xxxx" type="text" /></label><label>เลขประจำตัวผู้เสียภาษี<input name="taxId" placeholder="ถ้ามี" type="text" /></label></div>
-						<button class="primary-button" type="submit">บันทึกข้อมูลร้าน</button></form>
+						<button class="primary-button" type="submit">บันทึกข้อมูลร้าน</button><p id="profileSaveStatus" role="status" aria-live="polite"></p></form>
 					<div class="admin-management-panel">
 						<div class="admin-panel-heading"><div><h3>จัดการแอดมิน</h3><p>เพิ่มบัญชีใหม่ได้เมื่อเข้าสู่ระบบด้วยแอดมินผ่าน Supabase Dashboard</p></div><span class="admin-local-badge">ผู้ดูแลระบบ</span></div>
 						<p class="admin-message info">บัญชีที่เพิ่มใน Supabase เท่านั้นจึงจะเข้าสู่ระบบได้ทุกเครื่อง ห้ามใช้บัญชีที่ยังไม่ได้เพิ่มในฐานข้อมูล</p>
 						<form id="adminForm" class="admin-form"><div class="form-row"><label>ชื่อผู้ใช้ใหม่<input id="newAdminUsername" name="username" type="text" autocomplete="off" placeholder="เช่น cashier" required /></label><label>รหัสผ่าน<input id="newAdminPassword" name="password" type="password" autocomplete="new-password" placeholder="อย่างน้อย 6 ตัวอักษร" required /></label></div><label>ยืนยันรหัสผ่าน<input id="newAdminConfirm" name="confirmPassword" type="password" autocomplete="new-password" placeholder="กรอกรหัสผ่านอีกครั้ง" required /></label><button class="outline-button" type="submit">เพิ่มแอดมิน</button><p class="admin-message" id="adminMessage" role="alert"></p></form>
 						<div class="admin-list" id="adminList"></div>
 					</div>
-					<div class="data-danger-panel">
-						<h3>ล้างข้อมูลระบบ</h3>
-						<p>ปุ่มนี้ใช้สำหรับล้างข้อมูลทั้งเว็บไซต์ ได้แก่ สินค้า รายการขาย และการตั้งค่าร้าน ข้อมูลที่ล้างแล้วไม่สามารถกู้คืนได้</p>
-						<button class="danger-button" id="resetDemoBtn" type="button">ล้างข้อมูลทั้งเว็บไซต์</button>
-					</div>
 				</div>
 				<div class="panel info-panel">
 					<div class="info-icon">⌁</div>
-					<h2>โหมดออฟไลน์</h2>
-					<p>ข้อมูลสินค้า การขาย และการตั้งค่าจะถูกเก็บไว้ในเบราว์เซอร์ของเครื่องนี้ ใช้งานต่อได้แม้ไม่มีอินเทอร์เน็ต</p>
-					<div class="info-line"><span>สถานะพื้นที่จัดเก็บ</span><strong>พร้อมใช้งาน</strong></div>
+					<h2>ข้อมูลในเครื่องและฐานข้อมูล</h2>
+					<p>ข้อมูลสินค้า ประวัติขาย ใบเสร็จ และข้อมูลร้านเก็บในเครื่องก่อน และซิงก์กับ Supabase เมื่อเชื่อมต่อได้ เครื่องอื่นที่เข้าสู่ร้านเดียวกันจะดึงข้อมูลที่ซิงก์แล้ว ใช้ขายออฟไลน์ต่อได้ขณะเซสชันยังใช้งานได้</p>
+					<p id="syncStatusDetail" role="status" aria-live="polite">กำลังตรวจสอบสถานะซิงก์</p><button type="button" class="outline-button" onclick="window.posCloudSync?.syncNow()">ซิงก์อีกครั้ง</button><button type="button" class="outline-button" id="syncConflictBtn" hidden>ตรวจรายการที่รอแก้ไข</button><div class="info-line"><span>สถานะพื้นที่จัดเก็บ</span><strong>พร้อมใช้งาน</strong></div>
 					<div class="info-line"><span>การพิมพ์ใบเสร็จ</span><strong>A4 / PDF</strong></div>
 				</div>
 			</div>
@@ -237,20 +238,9 @@
 		<div class="modal-actions no-print"><button class="outline-button" data-close="receiptModal">ปิด</button><button class="primary-button" id="printReceiptBtn">พิมพ์ใบเสร็จ A4</button></div>
 	</div>
 </div>
-<script src="./pos-offline/shop-scope.js?v=2"></script>
-<script src="./pos-offline/category-sync.js"></script>
-<script src="./pos-offline/supabase-client-durable.js?v=2"></script>
-<script src="./pos-offline/auth-support.js?v=53"></script>
-<script src="./pos-offline/app-durable.js?v=1"></script>
-<script src="./pos-offline/sku-support.js?v=44"></script>
-<script src="./pos-offline/discount-support.js?v=44"></script>
-<script src="./pos-offline/product-search-support.js?v=44"></script>
-<script src="./pos-offline/unit-support.js?v=45"></script>
-<script src="./pos-offline/unit-display-support.js?v=44"></script>
-<script src="./pos-offline/receipt-template.js?v=45"></script>
-<script src="./pos-offline/cloud-sync-durable.js?v=2"></script>
-<script src="./pos-offline/receipt-history-support.js?v=1"></script>
-<script src="./pos-offline/hidden-products-support.js?v=2"></script>
-<script src="./barcode-scanner-support.js?v=1"></script>
+</template>
+<script src="./pos-offline/shop-scope-kitmongkol.js"></script>
+<script src="./pos-offline/supabase-kitmongkol.js"></script>
+<script src="./pos-offline/auth-guard-kitmongkol.js"></script>
 </body>
 </html>

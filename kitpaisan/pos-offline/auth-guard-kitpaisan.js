@@ -12,12 +12,14 @@
     'layout-kitpaisan.js', '../barcode-stock-policy-support.js?v=3', '../barcode-scanner-support.js?v=1',
     'cloud-kitpaisan.js'
   ];
-  function lock(text = '') {
+  const loadingView = document.getElementById('authLoading');
+  function lock(text = '', checkingSession = false) {
     document.body.classList.remove('pos-authenticated');
     window.barcodeScanner?.stopCamera();
     for (const node of document.querySelectorAll('body > .modal-backdrop')) if (!nodes.includes(node)) nodes.push(node);
     for (const node of nodes) if (node.parentNode === document.body) template.content.appendChild(node);
-    gate.hidden = false; gate.setAttribute('aria-hidden', 'false');
+    gate.hidden = checkingSession; gate.setAttribute('aria-hidden', String(checkingSession));
+    loadingView.hidden = !checkingSession;
     if (text) message.textContent = text;
   }
   function loadScript(name) {
@@ -50,13 +52,13 @@
     const view = sessionStorage.getItem(viewKey) || 'sales';
     document.querySelector('.nav-item[data-view="' + (['sales','products','reports','settings','hidden-products'].includes(view) ? view : 'sales') + '"]')?.click();
     document.body.classList.add('pos-authenticated');
-    gate.hidden = true; gate.setAttribute('aria-hidden', 'true'); message.textContent = '';
+    gate.hidden = true; gate.setAttribute('aria-hidden', 'true'); loadingView.hidden = true; message.textContent = '';
     window.posCloudSync?.start();
   }
   async function check() {
     if (loggingOut) return false;
     if (checking) return checking;
-    if (!cloud.hasSession()) lock(cloud.hasSavedSession() ? 'กำลังตรวจสอบเซสชัน' : '');
+    if (!cloud.hasSession()) lock(cloud.hasSavedSession() ? 'กำลังตรวจสอบเซสชัน' : '', cloud.hasSavedSession());
     checking = (async () => {
       try {
         const valid = await cloud.restoreSession();
@@ -85,7 +87,7 @@
   });
   document.addEventListener('click', e => {
     if (document.body.classList.contains('pos-authenticated') && !cloud.hasSession()) {
-      e.preventDefault(); e.stopImmediatePropagation(); lock('เซสชันหมดอายุ กำลังตรวจสอบ'); check(); return;
+      e.preventDefault(); e.stopImmediatePropagation(); lock('เซสชันหมดอายุ กำลังตรวจสอบ', true); check(); return;
     }
     const nav = e.target.closest?.('.nav-item[data-view]');
     if (nav) sessionStorage.setItem(viewKey, nav.dataset.view);
@@ -96,9 +98,9 @@
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') check(); });
   window.addEventListener('focus', check);
   setInterval(() => {
-    if (!cloud.hasSession() && document.body.classList.contains('pos-authenticated')) { lock('เซสชันหมดอายุ กำลังตรวจสอบ'); check(); }
+    if (!cloud.hasSession() && document.body.classList.contains('pos-authenticated')) { lock('เซสชันหมดอายุ กำลังตรวจสอบ', true); check(); }
   }, 1000);
   window.posAuthGuard = { check, lock, isAuthenticated: () => document.body.classList.contains('pos-authenticated') && cloud.hasSession() };
-  lock(); check();
+  lock('', cloud.hasSavedSession()); check();
 })();
 
