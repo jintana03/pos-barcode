@@ -1,5 +1,6 @@
-const CACHE = 'barcode-kitmongkol-durable-v2';
+const CACHE = 'barcode-kitmongkol-durable-v2-bangkok-date-v1';
 const ASSETS = [
+  "./pos-offline/pos-time.js",
   "./",
   "./index.html",
   "./pos-offline/manifest.webmanifest",

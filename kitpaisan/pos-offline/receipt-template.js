@@ -6,8 +6,8 @@
     let shop = {};
     try { shop = JSON.parse(localStorage.getItem('pos_settings_v1') || '{}'); } catch (_) {}
     const date = new Date(sale.date);
-    const time = date.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    const dateText = date.toLocaleDateString('th-TH', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const time = date.toLocaleTimeString('th-TH',{timeZone:'Asia/Bangkok', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const dateText = date.toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok', day: '2-digit', month: '2-digit', year: 'numeric' });
     const totalQty = sale.items.reduce((sum, item) => sum + Number(item.qty || 0), 0);
     const rows = sale.items.map((item, index) => `<tr>
       <td class="col-item">${index + 1}</td>
@@ -74,8 +74,8 @@
 
   function renderInvoicePage(sale, shop, items, page, totalPages, isLastPage) {
     const date = new Date(sale.date);
-    const time = date.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    const dateText = date.toLocaleDateString('th-TH', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const time = date.toLocaleTimeString('th-TH',{timeZone:'Asia/Bangkok', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    const dateText = date.toLocaleDateString('th-TH',{timeZone:'Asia/Bangkok', day: '2-digit', month: '2-digit', year: 'numeric' });
     const rows = items.map((item, index) => `<tr>
       <td class="col-item">${page === 1 ? index + 1 : (page - 1) * ITEMS_PER_PAGE + index + 1}</td>
       <td class="col-code">${esc(item.sku || '—')}</td>

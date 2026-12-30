@@ -79,11 +79,12 @@
     const discountPercent = currentDiscountPercent();
     const discount = currentDiscount(subtotal);
     const total = Math.max(0, subtotal - discount);
-    const number = `INV-${new Date().toISOString().slice(0, 10).replaceAll('-', '')}-${String(sales.length + 1).padStart(3, '0')}`;
+    const issuedAt = new Date();
+    const number = window.posTime.invoiceNumber(issuedAt, sales);
     const items = cart.map((item) => ({ ...products.find((product) => product.id === item.id), qty: item.qty }));
     const sale = {
       number,
-      date: new Date().toISOString(),
+      date: issuedAt.toISOString(),
       items,
       subtotal,
       discountPercent,

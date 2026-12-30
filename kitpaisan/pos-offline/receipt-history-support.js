@@ -9,8 +9,8 @@
   }
 
   function saleListForToday() {
-    const today = new Date().toDateString();
-    return sales.filter((sale) => new Date(sale.date).toDateString() === today).slice(0, 20);
+    const today = window.posTime.dayKey();
+    return sales.filter((sale) => window.posTime.dayKey(sale.date) === today).slice(0, 20);
   }
 
   function findSale(number) {
