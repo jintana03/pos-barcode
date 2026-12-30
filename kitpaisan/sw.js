@@ -1,4 +1,4 @@
-const CACHE = 'barcode-kitpaisan-auth-cart-release-v2';
+const CACHE = 'barcode-kitpaisan-history14-release-v1';
 const ASSETS = [
   "./pos-offline/pos-time.js",
   "./",
@@ -13,6 +13,7 @@ const ASSETS = [
   "./pos-offline/auth-guard-kitpaisan.js",
   "./pos-offline/bill-kitpaisan.js",
   "./pos-offline/app-kitpaisan.js",
+  "./pos-offline/history-kitpaisan.js",
   "./pos-offline/discount-kitpaisan.js",
   "./pos-offline/receipt-kitpaisan.js",
   "./pos-offline/receipt-history-support.js?v=1",

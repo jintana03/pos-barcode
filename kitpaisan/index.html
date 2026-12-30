@@ -141,16 +141,16 @@
 			<div class="panel table-panel">
 				<div class="panel-header">
 					<div>
-						<h2>รายการขายล่าสุด</h2>
-						<p>ประวัติการขายที่บันทึกไว้ในเครื่อง</p>
+						<h2>ประวัติการขายย้อนหลัง 14 วัน</h2>
+						<p id="historyRangeLabel" aria-live="polite">14 วันรวมวันนี้ ตามเวลาไทย</p>
 					</div>
 				</div>
-				<div class="table-wrap">
+				<div class="table-wrap report-history-scroll" tabindex="0" role="region" aria-label="ประวัติการขายย้อนหลัง 14 วัน">
 					<table>
 						<thead>
 							<tr>
 								<th>เลขที่ใบเสร็จ</th>
-								<th>เวลา</th>
+								<th>วันที่ / เวลา</th>
 								<th>จำนวน</th>
 								<th>ยอดสุทธิ</th>
 								<th>การชำระเงิน</th>

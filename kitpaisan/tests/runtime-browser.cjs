@@ -309,7 +309,7 @@ function passed(name){results.push(name);console.log('PASS '+name);}
     throw error;
   }
   assert.ok(await login.eval("caches.has('barcode-kitmongkol-fixture')"));
-  assert.ok(await login.eval("caches.has('barcode-kitpaisan-auth-cart-release-v2')"));
+  assert.ok(await login.eval("caches.has('barcode-kitpaisan-history14-release-v1')"));
   await login.send('Network.enable');
   await login.send('Network.emulateNetworkConditions',{offline:true,latency:0,downloadThroughput:0,uploadThroughput:0});
   const offlineLoad = await login.eval("performance.timeOrigin");
@@ -420,6 +420,24 @@ function passed(name){results.push(name);console.log('PASS '+name);}
   await refreshed.until("document.body.classList.contains('pos-authenticated') && document.body.dataset.cloudStatus==='synced'");
   assert.equal(await refreshed.eval('window.__loginVisibleFrames'),0);
   passed('Expired access token with valid refresh token safely restores POS without a Login flash');
+
+  const history=await page({valid:true,seed:false});
+  await history.until("document.body.classList.contains('pos-authenticated')&&document.body.dataset.cloudStatus==='synced'");
+  await history.send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});
+  const expectation=await history.eval("(()=>{window.__networkDown=true;const now=new Date();const day=window.posTime.dayKey(now);const start=window.posHistory.range(now).start;const at=k=>new Date(k.slice(0,4)+'-'+k.slice(4,6)+'-'+k.slice(6,8)+'T00:00:00+07:00');const today=at(day);sales=Array.from({length:45},(_,i)=>({number:'HISTORY-'+i,date:new Date(today.getTime()-(i%14)*86400000+3600000).toISOString(),items:[{id:'p1',name:'Old receipt '+i,price:10,qty:2}],total:20,payment:'โอนเงิน'}));sales.push({number:'BOUNDARY-OLD-NUMBER',date:at(start).toISOString(),items:[],total:5,payment:'เงินสด'},{number:'EXCLUDED-OLD',date:new Date(at(start).getTime()-1).toISOString(),items:[],total:999},{number:'EXCLUDED-FUTURE',date:new Date(today.getTime()+86400000).toISOString(),items:[],total:999},{number:'INVALID',date:'invalid',items:[],total:999});window.historyBefore=JSON.stringify(sales);window.historyStorage=localStorage.getItem('pos_sales_v1');window.historyStock=JSON.stringify(products);document.querySelector('.nav-item[data-view=reports]').click();return {todayCount:sales.filter(s=>window.posTime.dayKey(s.date)===day).length};})()");
+  assert.equal(await history.eval("document.querySelectorAll('#salesTable tr').length"),46);
+  assert.equal(await history.eval("document.getElementById('reportOrders').textContent"),expectation.todayCount+' ออเดอร์');
+  assert.ok(await history.eval("document.getElementById('historyRangeLabel').textContent.includes('รวมวันนี้')"));
+  assert.ok(await history.eval("[...document.querySelectorAll('#salesTable tr')].every(row=>[...row.querySelectorAll('[data-sale-number]')].every(b=>b.dataset.saleNumber===row.cells[0].textContent))"));
+  assert.ok(await history.eval("(()=>{const box=document.querySelector('.report-history-scroll');box.scrollTop=box.scrollHeight;return box.scrollHeight>box.clientHeight&&box.scrollTop>0;})()"));
+  const lastNumber=await history.eval("document.querySelector('#salesTable tr:last-child td').textContent");
+  await history.eval("document.querySelector('#salesTable tr:last-child [data-sale-action=view]').click()");
+  assert.ok(await history.eval("document.getElementById('receiptPaper').textContent.includes("+JSON.stringify(lastNumber)+")"));
+  await history.eval("closeModal('receiptModal');document.querySelector('#salesTable tr:last-child [data-sale-action=edit]').click()");
+  assert.equal(await history.eval("document.getElementById('saleEditNumber').value"),lastNumber);
+  assert.equal(await history.eval("JSON.stringify(sales)===window.historyBefore && localStorage.getItem('pos_sales_v1')===window.historyStorage && JSON.stringify(products)===window.historyStock"),true);
+  passed('14-day history shows all 46 matching rows, scrolls, maps old receipt actions correctly, keeps today totals and never changes stored sales/stock');
+
 
   const allErrors=pages.flatMap(p=>p.errors);
   assert.deepEqual(allErrors,[]);

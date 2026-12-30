@@ -6,7 +6,7 @@
   const viewKey = 'pos_current_view_v1';
   let nodes = [], loaded = false, loading, checking, loggingOut = false, fatal = false;
   const scripts = [
-    'category-sync.js', 'bill-kitpaisan.js', 'app-kitpaisan.js', 'sku-support.js?v=44',
+    'category-sync.js', 'bill-kitpaisan.js', 'history-kitpaisan.js', 'app-kitpaisan.js', 'sku-support.js?v=44',
     'discount-kitpaisan.js', 'product-search-support.js?v=44', 'unit-support.js?v=45',
     'unit-display-support.js?v=44', 'receipt-kitpaisan.js', 'receipt-history-support.js?v=1', 'hidden-products-support.js?v=2',
     'layout-kitpaisan.js', '../barcode-stock-policy-support.js?v=3', '../barcode-scanner-support.js?v=1',
